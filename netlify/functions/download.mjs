@@ -1,37 +1,55 @@
 
-import { lookup } from "node:dns/promises";
-
 const MAX_SIZE = 4 * 1024 * 1024;
 const MAX_REDIRECTS = 3;
 
-function isPublicIP(ip) {
-  if (ip.includes(":")) {
-    // Yalnızca genel IPv6 adres alanına izin ver.
-    return /^[23][0-9a-f]{0,3}:/i.test(ip);
-  }
-
+function isPublicIPv4(ip) {
   const p = ip.split(".").map(Number);
-  if (p.length !== 4 || p.some(n => !Number.isInteger(n) || n < 0 || n > 255)) {
-    return false;
-  }
-
-  const [a, b, c] = p;
 
   if (
-    a === 0 || a === 10 || a === 127 ||
+    p.length !== 4 ||
+    p.some(n => !Number.isInteger(n) || n < 0 || n > 255)
+  ) return false;
+
+  const [a,b,c] = p;
+
+  if (
+    a === 0 || a === 10 || a === 127 || a >= 224 ||
     (a === 100 && b >= 64 && b <= 127) ||
     (a === 169 && b === 254) ||
     (a === 172 && b >= 16 && b <= 31) ||
     (a === 192 && b === 168) ||
     (a === 192 && b === 0 && c === 0) ||
-    (a === 198 && (b === 18 || b === 19)) ||
-    a >= 224
+    (a === 198 && (b === 18 || b === 19))
   ) return false;
 
   return true;
 }
 
-async function validateUrl(value) {
+function isPublicIPv6(ip) {
+  const value = ip.toLowerCase();
+
+  if (value.startsWith("::ffff:")) return false;
+
+  return /^[23][0-9a-f]{0,3}:/i.test(value);
+}
+
+function jsonError(message, status = 400) {
+  return new Response(JSON.stringify({ error: message }), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store"
+    }
+  });
+}
+
+function safeFilename(name) {
+  return (name || "indirilen-dosya")
+    .replace(/[\\/:*?"<>|\r\n]/g, "_")
+    .slice(0, 150);
+}
+
+async function validateTarget(value) {
   const url = new URL(value);
 
   if (!["http:", "https:"].includes(url.protocol)) {
@@ -42,26 +60,34 @@ async function validateUrl(value) {
     throw new Error("Kimlik bilgisi içeren bağlantılar kabul edilmiyor.");
   }
 
-  const addresses = await lookup(url.hostname, { all: true });
+  const hostname = url.hostname.toLowerCase();
 
-  if (!addresses.length || addresses.some(x => !isPublicIP(x.address))) {
+  if (
+    hostname === "localhost" ||
+    hostname.endsWith(".localhost") ||
+    hostname.endsWith(".local")
+  ) {
+    throw new Error("Yerel ağ adreslerine erişim engellendi.");
+  }
+
+  const { lookup } = await import("node:dns/promises");
+  const records = await lookup(hostname, {
+    all: true,
+    verbatim: true
+  });
+
+  if (
+    !records.length ||
+    records.some(record =>
+      record.family === 4
+        ? !isPublicIPv4(record.address)
+        : !isPublicIPv6(record.address)
+    )
+  ) {
     throw new Error("Bu sunucu adresine erişime izin verilmiyor.");
   }
 
   return url;
-}
-
-function jsonError(message, status = 400) {
-  return new Response(JSON.stringify({ error: message }), {
-    status,
-    headers: { "Content-Type": "application/json; charset=utf-8" }
-  });
-}
-
-function cleanFilename(name) {
-  return (name || "eyemdownload-dosya")
-    .replace(/[\\/:*?"<>|\r\n]/g, "_")
-    .slice(0, 150);
 }
 
 export default async function handler(request) {
@@ -70,18 +96,18 @@ export default async function handler(request) {
   }
 
   const requestUrl = new URL(request.url);
-  const inputUrl = requestUrl.searchParams.get("url");
+  const input = requestUrl.searchParams.get("url");
 
-  if (!inputUrl) {
+  if (!input) {
     return jsonError("İndirilecek bağlantı bulunamadı.");
   }
 
   try {
-    let target = await validateUrl(inputUrl);
-    let response;
+    let target = await validateTarget(input);
+    let upstream = null;
 
     for (let i = 0; i <= MAX_REDIRECTS; i++) {
-      response = await fetch(target, {
+      upstream = await fetch(target, {
         redirect: "manual",
         signal: AbortSignal.timeout(20000),
         headers: {
@@ -89,58 +115,86 @@ export default async function handler(request) {
         }
       });
 
-      if ([301, 302, 303, 307, 308].includes(response.status)) {
-        const location = response.headers.get("location");
+      if ([301,302,303,307,308].includes(upstream.status)) {
+        const location = upstream.headers.get("location");
 
         if (!location || i === MAX_REDIRECTS) {
-          throw new Error("Bağlantı yönlendirme sınırını aştı.");
+          throw new Error("Bağlantı çok fazla yönlendirildi.");
         }
 
-        target = await validateUrl(new URL(location, target).href);
+        target = await validateTarget(
+          new URL(location, target).href
+        );
+
         continue;
       }
 
       break;
     }
 
-    if (!response || !response.ok) {
+    if (!upstream || !upstream.ok) {
       throw new Error(
-        `Kaynak sunucu dosyayı vermedi. HTTP ${response?.status || "hatası"}`
+        `Kaynak sunucu dosyayı vermedi (HTTP ${upstream?.status ?? "bilinmiyor"}).`
       );
     }
 
-    const declaredSize = Number(response.headers.get("content-length") || 0);
+    const length = Number(
+      upstream.headers.get("content-length") || 0
+    );
 
-    if (declaredSize > MAX_SIZE) {
-      return jsonError("Dosya 4 MB sınırını aşıyor. Doğrudan açmayı deneyin.", 413);
+    if (length > MAX_SIZE) {
+      return jsonError(
+        "Dosya 4 MB sınırını aşıyor. Büyük dosyalar için doğrudan açmayı deneyin.",
+        413
+      );
     }
 
-    const data = await response.arrayBuffer();
+    const bytes = await upstream.arrayBuffer();
 
-    if (data.byteLength > MAX_SIZE) {
-      return jsonError("Dosya 4 MB sınırını aşıyor. Doğrudan açmayı deneyin.", 413);
+    if (bytes.byteLength > MAX_SIZE) {
+      return jsonError(
+        "Dosya 4 MB sınırını aşıyor. Büyük dosyalar için doğrudan açmayı deneyin.",
+        413
+      );
     }
 
-    const disposition = response.headers.get("content-disposition") || "";
-    const filenameMatch = disposition.match(/filename\*?=(?:UTF-8''|")?([^";]+)/i);
+    const disposition =
+      upstream.headers.get("content-disposition") || "";
 
-    let filename = filenameMatch
-      ? decodeURIComponent(filenameMatch[1].replace(/"$/, ""))
-      : decodeURIComponent(target.pathname.split("/").pop() || "indirilen-dosya");
+    const match = disposition.match(
+      /filename\*?=(?:UTF-8''|")?([^";]+)/i
+    );
 
-    filename = cleanFilename(filename);
+    let filename = match
+      ? match[1]
+      : decodeURIComponent(
+          target.pathname.split("/").pop() || "indirilen-dosya"
+        );
 
-    return new Response(data, {
+    try {
+      filename = decodeURIComponent(filename);
+    } catch {}
+
+    filename = safeFilename(filename);
+
+    return new Response(bytes, {
       status: 200,
       headers: {
-        "Content-Type": response.headers.get("content-type") || "application/octet-stream",
-        "Content-Length": String(data.byteLength),
-        "Content-Disposition": `attachment; filename="${filename}"`,
-        "Cache-Control": "no-store"
+        "Content-Type":
+          upstream.headers.get("content-type") ||
+          "application/octet-stream",
+        "Content-Length": String(bytes.byteLength),
+        "Content-Disposition":
+          `attachment; filename="${filename}"`,
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff"
       }
     });
 
   } catch (error) {
-    return jsonError(error.message || "Dosya indirilemedi.", 502);
+    return jsonError(
+      error?.message || "Dosya indirilemedi.",
+      502
+    );
   }
 }
