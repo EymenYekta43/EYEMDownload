@@ -1,44 +1,42 @@
 
 # EYEMDownload
 
-EYEM Holding tarafından geliştirilen doğrudan dosya bağlantısı aracıdır.
+EYEM Holding tarafından geliştirilen dosya indirme aracı.
 
 ## Dosya yapısı
 
-```text
 EYEMDownload/
 ├── index.html
 ├── netlify.toml
-├── README.md
 └── netlify/
     └── functions/
         └── download.mjs
-```
 
-## Netlify kurulumu
+## Kurulum
 
-1. Dört dosyayı yukarıdaki klasör yapısına göre yerleştir.
-2. Projeyi GitHub deposuna yükle veya Netlify CLI ile yayınla.
-3. Netlify'da projeyi bağla.
-4. Build command alanını boş bırak.
-5. Publish directory alanına `.` yaz.
-6. Deploy işlemini başlat.
+1. Tüm dosyaları aynı proje klasörüne yerleştirin.
+2. Projeyi Netlify'a yükleyin.
+3. Deploy işleminin tamamlanmasını bekleyin.
+4. Yayınlanan siteyi açın.
 
-## Yerel önizleme
+## Özellikler
 
-Netlify fonksiyonları yalnızca index.html dosyasını çift tıklayarak çalışmaz.
-Netlify CLI ile yerel önizleme yapılabilir.
-
-## İndirme sınırı
-
-Sunucu üzerinden indirme bu prototipte 4 MB ile sınırlandırılmıştır.
-Daha büyük dosyalar için doğrudan bağlantı kullanılmalıdır.
-
-## Kapsam
-
-- Doğrudan HTTP/HTTPS dosya bağlantıları
-- Sunucu üzerinden indirme denemesi
+- Dosya bağlantısı girme
+- Dosya indirme
 - Dosyayı yeni sekmede açma
 - Bağlantıyı kopyalama
+- Responsive tasarım
+- Netlify Functions desteği
 
-YouTube, TikTok, Instagram ve benzeri platformlardan medya çıkarma özelliği yoktur.
+## Sınırlar
+
+- Sunucu üzerinden indirme sınırı 4 MB.
+- HTTP ve HTTPS bağlantıları desteklenir.
+- Giriş gerektiren bağlantılar çalışmayabilir.
+- Bazı sunucular dışarıdan indirmeye izin vermeyebilir.
+
+## Güvenlik
+
+Bu örnek genel amaçlı, herkese açık bir indirme proxy'si olarak
+üretim kullanımına hazır kabul edilmemelidir. Yayına almadan önce
+alan adı izin listesi, hız sınırı ve ek ağ güvenliği uygulanmalıdır.
