@@ -1,0 +1,7 @@
+# Her satırda = işaretinden sonra o asistanın YENİ Dify anahtarını yapıştırın.
+# Bu dosyayı kimseyle paylaşmayın, video çekerken açık bırakmayın.
+proje=app-rah5jx9ebK0vd4b5zpEAZyQz
+yazilim=app-FiNTBz2jT1bOxTghhFk75TQp
+tasarim=app-c9IOHdW5PZfiAitTwtky37Rb
+pazarlama=app-DAdd7oQ2jxCy8VKWge8IQnao
+finans=app-vaYKcSDxroH9ZF1Y1DPajWcq
