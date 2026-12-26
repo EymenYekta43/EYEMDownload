@@ -1,287 +1,58 @@
 
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080d18">
-<title>EYEMDownload — Tek bağlantı. Sıfır gürültü.</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-:root{color-scheme:dark;--bg:#080d18;--panel:#101a2b;--panel2:#142137;--line:#24344d;--text:#f4f7ff;--muted:#93a4bd;--blue:#2878ff;--blue2:#5597ff;--green:#36d6a0;--red:#ff7182}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% -15%,#173768 0,transparent 42%),var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;min-height:100vh}
-button,input{font:inherit}
-button{cursor:pointer}
-.wrap{width:min(1100px,calc(100% - 36px));margin:auto}
-header{height:82px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#65a5ff,#0754d9);display:grid;place-items:center;font-weight:900;font-size:22px;box-shadow:0 8px 28px #176aff55}
-.brand strong{font-size:17px;letter-spacing:-.6px}
-.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px;margin-top:4px}
-.header-right{color:var(--muted);font-size:11px}
-.hero{text-align:center;padding:78px 0 35px}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:40px;border:1px solid #347fff55;background:#2878ff16;color:#91bdff;font-size:10px;font-weight:800;letter-spacing:1.3px}
-.dot{width:7px;height:7px;border-radius:50%;background:#48e2ad;box-shadow:0 0 12px #48e2ad}
-h1{font-size:clamp(39px,7vw,70px);line-height:1.05;letter-spacing:-3.8px;margin:24px 0 16px;font-weight:900}
-.gradient{background:linear-gradient(90deg,#77b5ff,#2672ff);color:transparent;background-clip:text}
-.subtitle{max-width:590px;margin:auto;color:var(--muted);font-size:14px;line-height:1.8}
-.panel{max-width:780px;margin:35px auto 0;background:linear-gradient(145deg,#111d30,#0d1727);border:1px solid var(--line);border-radius:23px;padding:25px;box-shadow:0 30px 90px #0005}
-.label{display:block;text-align:left;font-size:10px;letter-spacing:1.3px;font-weight:800;margin:0 0 12px;color:#cbd8eb}
-.input-row{display:flex;gap:9px;background:#080f1d;border:1px solid #2b3d59;border-radius:13px;padding:7px;transition:.2s}
-.input-row:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #2878ff22}
-.input-row input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:white;padding:12px;font-size:13px}
-.input-row input::placeholder{color:#65758e}
-.btn{border:0;border-radius:10px;padding:13px 17px;font-size:11px;font-weight:800;transition:.2s}
-.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
-.btn-blue{background:linear-gradient(135deg,#438fff,#1262ed);color:white;box-shadow:0 6px 20px #176aff33}
-.btn-quiet{background:#1a2940;border:1px solid #30435f;color:#e6efff}
-.hint{text-align:left;color:#8192ab;font-size:10px;line-height:1.7;margin:12px 3px 0}
-.error{display:none;text-align:left;color:#ff8592;font-size:12px;padding:12px 3px 0;line-height:1.6}
-.error.show{display:block}
-.result{display:none;text-align:left;margin-top:20px;border:1px solid #30435f;border-radius:16px;background:#0a1423;padding:18px}
-.result.show{display:block}
-.filehead{display:flex;align-items:center;gap:13px}
-.fileicon{width:48px;height:48px;border-radius:13px;background:#2878ff20;display:grid;place-items:center;font-size:22px}
-.fileinfo{flex:1;min-width:0}
-.filename{font-size:13px;font-weight:800;overflow-wrap:anywhere}
-.filemeta{font-size:10px;color:var(--muted);margin-top:5px}
-.tag{font-size:9px;font-weight:800;color:#58e2b0;background:#36d6a018;border:1px solid #36d6a033;padding:7px 9px;border-radius:30px}
-.url{font-size:10px;line-height:1.7;overflow-wrap:anywhere;color:#91a5c0;background:#080f1c;padding:12px;border-radius:9px;margin-top:15px}
-.actions{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:9px;margin-top:13px}
-.actions button{width:100%}
-.primary-download{background:linear-gradient(135deg,#25c98e,#0c9c6b);color:#041b14}
-.notice{font-size:10px;line-height:1.7;color:#8192ab;margin:13px 2px 0}
-.progress{height:4px;background:#1b2a40;border-radius:5px;overflow:hidden;margin-top:15px;display:none}
-.progress.show{display:block}
-.progress span{height:100%;display:block;width:30%;background:linear-gradient(90deg,#2878ff,#4ce0b0);animation:move 1s infinite ease-in-out alternate}
-@keyframes move{to{transform:translateX(220%)}}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:65px}
-.feature{padding:22px;border:1px solid var(--line);border-radius:16px;background:#101a2b}
-.feature .ico{font-size:21px;margin-bottom:17px}
-.feature h3{font-size:13px;margin:0 0 8px}
-.feature p{font-size:11px;line-height:1.8;color:var(--muted);margin:0}
-.section-title{text-align:center;margin-top:75px}
-.section-title h2{font-size:24px;letter-spacing:-1px;margin:0 0 9px}
-.section-title p{font-size:12px;color:var(--muted)}
-.info{margin-top:45px;padding:22px;border:1px solid var(--line);background:#101a2b;border-radius:15px}
-.info h3{font-size:13px;margin:0 0 10px}
-.info p{font-size:11px;line-height:1.9;color:var(--muted);margin:0}
-footer{border-top:1px solid #ffffff12;margin-top:65px;padding:25px 0 35px;display:flex;justify-content:space-between;gap:15px;color:var(--muted);font-size:10px}
-footer strong{color:var(--text)}
-.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#172840;border:1px solid #3a5273;border-radius:10px;padding:12px 17px;font-size:11px;transition:.2s;z-index:5}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:650px){.wrap{width:calc(100% - 26px)}header{height:70px}.header-right{display:none}.hero{padding-top:58px}h1{letter-spacing:-2px}.panel{padding:15px}.input-row{flex-direction:column}.input-row input{padding:14px}.actions{grid-template-columns:1fr}.features{grid-template-columns:1fr}.section-title{margin-top:55px}footer{flex-direction:column}}
-</style>
-</head>
-<body>
-<div class="wrap">
-<header>
-  <div class="brand">
-    <div class="logo">E</div>
-    <div><strong>EYEMDownload</strong><small>BY EYEM HOLDING</small></div>
-  </div>
-  <div class="header-right">Tek bağlantı. Sıfır gürültü.</div>
-</header>
-
-<main>
-<section class="hero">
-  <div class="pill"><span class="dot"></span> DOĞRUDAN DOSYA İNDİRME</div>
-  <h1>Dosyanı bul.<br><span class="gradient">İndirmeye başla.</span></h1>
-  <p class="subtitle">Dosya bağlantını gir. EYEMDownload bağlantıyı senin için işler ve indirme işlemini başlatmayı dener.</p>
-
-  <div class="panel">
-    <label class="label" for="url">DOSYA BAĞLANTISI</label>
-    <form id="form">
-      <div class="input-row">
-        <input id="url" type="url" placeholder="https://ornek.com/dosya.pdf" required autocomplete="url">
-        <button class="btn btn-blue" type="submit">Bağlantıyı kontrol et →</button>
-      </div>
-    </form>
-    <div class="hint">HTTP veya HTTPS bağlantısı gir. Hesap şifresi veya kişisel erişim bilgisi içeren bağlantıları paylaşma.</div>
-    <div class="error" id="error" role="alert"></div>
-
-    <div class="result" id="result">
-      <div class="filehead">
-        <div class="fileicon" id="icon">📄</div>
-        <div class="fileinfo">
-          <div class="filename" id="filename">Dosya</div>
-          <div class="filemeta" id="meta">Dosya bilgisi</div>
-        </div>
-        <span class="tag">BAĞLANTI HAZIR</span>
-      </div>
-      <div class="url" id="urltext"></div>
-      <div class="progress" id="progress"><span></span></div>
-      <div class="actions">
-        <button class="btn primary-download" id="download" type="button">↓ Dosyayı indir</button>
-        <button class="btn btn-quiet" id="open" type="button">↗ Dosyayı aç</button>
-        <button class="btn btn-quiet" id="copy" type="button">▣ Kopyala</button>
-      </div>
-      <div class="notice" id="notice">İndirme işlemi sunucu üzerinden denenir. Bu sürümde sunucu üzerinden indirme sınırı 4 MB'tır. Daha büyük dosyalar için doğrudan açma seçeneğini kullanabilirsin.</div>
-    </div>
-  </div>
-</section>
-
-<div class="section-title">
-  <h2>İhtiyacın olan her şey. Fazlası değil.</h2>
-  <p>EYEMDownload ile sade ve anlaşılır bir deneyim.</p>
-</div>
-
-<section class="features">
-  <article class="feature"><div class="ico">⚡</div><h3>Kolay indirme</h3><p>Dosya bağlantını gir ve indirme işlemini tek adımda başlatmayı dene.</p></article>
-  <article class="feature"><div class="ico">🔗</div><h3>Doğrudan bağlantı</h3><p>Dosya adresini açabilir veya tek dokunuşla kopyalayabilirsin.</p></article>
-  <article class="feature"><div class="ico">◈</div><h3>Sade tasarım</h3><p>Gereksiz ekranlar ve karmaşık menüler olmadan, odak noktası dosyan.</p></article>
-</section>
-
-<section class="info">
-  <h3>Nasıl çalışır?</h3>
-  <p>EYEMDownload, girdiğin doğrudan dosya bağlantısını Netlify sunucu işlevine iletir. İşlev, uygun bağlantılardan dosyayı alıp indirme yanıtı oluşturur. Bu sürümde sunucu üzerinden indirme 4 MB ile sınırlıdır. Kaynak sitenin erişim kuralları, oturum gereksinimleri, hız sınırları veya güvenlik kontrolleri nedeniyle bazı bağlantılar çalışmayabilir. Büyük dosyalar için doğrudan açma seçeneği kullanılabilir. YouTube, TikTok veya benzeri platformlardan medya çıkarma özelliği sunulmaz.</p>
-</section>
-</main>
-
-<footer>
-  <div><strong>EYEMDownload</strong> · EYEM Holding<br><br>© <span id="year"></span> EYEM Holding</div>
-  <div>Tek bağlantı. Sıfır gürültü.</div>
-</footer>
-</div>
-<div class="toast" id="toast" role="status"></div>
-
-<script>
-const $ = id => document.getElementById(id);
-let currentUrl = "";
-let currentFilename = "eyemdownload-file";
-
-const types = {
- pdf:["📕","PDF belgesi"],zip:["🗜️","ZIP arşivi"],rar:["🗜️","RAR arşivi"],
- "7z":["🗜️","7Z arşivi"],mp4:["🎬","MP4 video"],webm:["🎬","WEBM video"],
- mov:["🎬","MOV video"],mp3:["🎵","MP3 ses"],wav:["🎵","WAV ses"],
- jpg:["🖼️","JPG görsel"],jpeg:["🖼️","JPEG görsel"],png:["🖼️","PNG görsel"],
- gif:["🖼️","GIF görsel"],webp:["🖼️","WEBP görsel"],docx:["📝","Word belgesi"],
- xlsx:["📊","Excel belgesi"],pptx:["📽️","PowerPoint sunumu"],txt:["📄","Metin dosyası"],
- csv:["📊","CSV veri dosyası"],glb:["🧊","GLB 3D dosyası"],stl:["🧊","STL 3D dosyası"]
-};
-
-function toast(message){
-  $("toast").textContent = message;
-  $("toast").classList.add("show");
-  clearTimeout(toast.timer);
-  toast.timer = setTimeout(()=>$("toast").classList.remove("show"),3000);
-}
-
-function getName(url){
-  let name = url.pathname.split("/").filter(Boolean).pop() || "dosya";
-  try{name=decodeURIComponent(name)}catch{}
-  return name.replace(/[\\/:*?"<>|]/g,"_").slice(0,150);
-}
-
-$("form").addEventListener("submit",event=>{
-  event.preventDefault();
-  $("error").classList.remove("show");
-  $("result").classList.remove("show");
-
-  let parsed;
-  try{parsed = new URL($("url").value.trim())}
-  catch{$("error").textContent="Geçerli bir bağlantı gir."; $("error").classList.add("show");return}
-
-  if(!["http:","https:"].includes(parsed.protocol) || parsed.username || parsed.password){
-    $("error").textContent="Yalnızca kimlik bilgisi içermeyen HTTP/HTTPS bağlantıları kabul edilir.";
-    $("error").classList.add("show");return;
+$("download").addEventListener("click", async () => {
+  if (!currentUrl) {
+    toast("Önce bir dosya bağlantısı girin.");
+    return;
   }
-
-  currentUrl = parsed.href;
-  currentFilename = getName(parsed);
-  const ext = currentFilename.includes(".") ? currentFilename.split(".").pop().toLowerCase() : "";
-  const type = types[ext] || ["📄","Dosya türü belirlenemedi"];
-
-  $("filename").textContent = currentFilename;
-  $("meta").textContent = type[1] + " · " + parsed.hostname;
-  $("icon").textContent = type[0];
-  $("urltext").textContent = currentUrl;
-  $("notice").textContent = "Sunucu üzerinden indirme sınırı 4 MB. Dosya daha büyükse veya kaynak sunucu erişimi engelliyorsa doğrudan açma seçeneğini kullan.";
-  $("result").classList.add("show");
-});
-
-$("download").addEventListener("click",async()=>{
-  if(!currentUrl)return;
 
   const button = $("download");
   button.disabled = true;
   button.textContent = "İndiriliyor…";
   $("progress").classList.add("show");
-  $("notice").textContent = "Dosya alınıyor. Lütfen bekle.";
 
-  try{
-    const endpoint = "/api/download?url=" + encodeURIComponent(currentUrl);
-    const response = await fetch(endpoint);
-    const data = await response.json();
+  try {
+    const response = await fetch(
+      "/api/download?url=" + encodeURIComponent(currentUrl)
+    );
 
-    if(!response.ok) throw new Error(data.error || "İndirme başarısız.");
+    if (!response.ok) {
+      let message = "İndirme başarısız.";
 
-    if(!data || typeof data !== "object") throw new Error("Sunucudan geçersiz yanıt alındı.");
+      try {
+        const data = await response.json();
+        message = data.error || message;
+      } catch {}
 
-    // Netlify function binary yanıtını JSON yerine doğrudan döndürür.
-    // Bu nedenle normal başarılı yanıt aşağıdaki ikinci istekle alınır.
-    throw new Error("Sunucu yanıt biçimi beklenenden farklı.");
-  }catch(error){
-    // Binary yanıtı JSON olarak okumak mümkün değildir.
-    // İsteği tekrar yapıp dosyayı Blob olarak al.
-    try{
-      const response = await fetch("/api/download?url=" + encodeURIComponent(currentUrl));
-
-      if(!response.ok){
-        let message = "İndirme başarısız.";
-        try{const data=await response.json();message=data.error||message}catch{}
-        throw new Error(message);
-      }
-
-      const blob = await response.blob();
-      const disposition = response.headers.get("content-disposition") || "";
-      const match = disposition.match(/filename="([^"]+)"/i);
-      const filename = match ? match[1] : currentFilename;
-
-      const objectUrl = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = objectUrl;
-      anchor.download = filename;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);
-
-      $("notice").textContent = "İndirme yanıtı alındı. Dosyan tarayıcının indirme bölümüne gönderildi.";
-      toast("İndirme başlatıldı.");
-    }catch(secondError){
-      $("notice").textContent = secondError.message + " Büyük dosyalar için doğrudan açmayı deneyebilirsin.";
-      toast(secondError.message);
+      throw new Error(message);
     }
-  }finally{
+
+    const blob = await response.blob();
+
+    const disposition = response.headers.get("content-disposition") || "";
+    const match = disposition.match(/filename="([^"]+)"/i);
+    const filename = match ? match[1] : currentFilename || "indirilen-dosya";
+
+    const objectUrl = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+
+    anchor.href = objectUrl;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
+
+    $("notice").textContent = "Dosya indirme işlemi başlatıldı.";
+    toast("İndirme başlatıldı.");
+
+  } catch (error) {
+    $("notice").textContent = error.message;
+    toast(error.message);
+
+  } finally {
     button.disabled = false;
     button.textContent = "↓ Dosyayı indir";
     $("progress").classList.remove("show");
   }
 });
-
-$("open").addEventListener("click",()=>{
-  if(currentUrl)window.open(currentUrl,"_blank","noopener,noreferrer");
-});
-
-$("copy").addEventListener("click",async()=>{
-  if(!currentUrl)return;
-  try{
-    await navigator.clipboard.writeText(currentUrl);
-    toast("Bağlantı kopyalandı.");
-  }catch{
-    const input=document.createElement("textarea");
-    input.value=currentUrl;
-    document.body.appendChild(input);
-    input.select();
-    const ok=document.execCommand("copy");
-    input.remove();
-    toast(ok?"Bağlantı kopyalandı.":"Bağlantı kopyalanamadı.");
-  }
-});
-
-$("year").textContent = new Date().getFullYear();
-</script>
-</body>
-</html>
